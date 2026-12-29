@@ -3,20 +3,28 @@ function initMap() {
     const mapElement = document.getElementById('berlin-map');
     if (!mapElement || typeof L === 'undefined') return;
 
-    const map = L.map(mapElement, { center: [52.52, 13.405], zoom: 13, scrollWheelZoom: false });
-    map.on('click', () => map.scrollWheelZoom.enable());      // the wheel scrolls the page until then
-    map.on('mouseout', () => map.scrollWheelZoom.disable());
+    // Fixed on the home location: it cannot be dragged, only zoomed with the + and - buttons
+    const home = L.latLng(52.52, 13.405);
+    const map = L.map(mapElement, {
+        center: home, zoom: 13, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
+        touchZoom: false, boxZoom: false, keyboard: false
+    });
+    // The marker sits slightly below the middle, which leaves room for its popup
+    const holdHome = () => map.setView(
+        map.unproject(map.project(home).subtract([0, 16])), map.getZoom(), { animate: false });
+    map.on('zoomend', holdHome);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors'
     }).addTo(map);
 
-    L.marker([52.52, 13.405]).addTo(map)
-        .bindPopup('<b>Berlin, Deutschland</b><br>Based here')
+    L.marker(home).addTo(map)
+        .bindPopup('<b>Berlin, Deutschland</b><br>Based here', { autoPan: false })
         .openPopup();
+    holdHome();
 
     // Keep the tiles correct when the container changes size (rotation, resize)
-    new ResizeObserver(() => map.invalidateSize()).observe(mapElement);
+    new ResizeObserver(() => { map.invalidateSize(); holdHome(); }).observe(mapElement);
 }
 
 // Top animation

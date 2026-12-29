@@ -228,6 +228,7 @@ footer a{color:var(--roll-accent)}
 .contact-info h4{margin:0;color:var(--roll-ink);font-size:.85rem}
 .contact-info .social-icons{gap:8px}
 .contact-info .social-icon{width:32px;height:32px;font-size:.9rem}
+.map-wrapper{-webkit-user-select:none;user-select:none}
 .map-wrapper .location-badge{left:8px;bottom:22px;padding:3px 9px;font-size:.7rem}
 @media(max-width:768px){
   .contact-container{grid-template-columns:minmax(0,350px);gap:14px}
