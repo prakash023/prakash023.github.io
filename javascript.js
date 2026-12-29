@@ -1,160 +1,22 @@
-// Project data
-const projects = {
-    ahrensfelde: {
-        image: "images/Ahrensfelde Berg.png",
-        title: "Ahrensfelde Terrain Analysis",
-        description: "Digital elevation modelling using EU-DEM. Contour analysis and slope interpretation in QGIS.",
-        tools: "Tools: QGIS · Raster Analysis · Terrain Modelling",
-        link: "https://github.com/prakash023"
-    },
-    malta: {
-        image: "images/Malta_CellTower_Option3_Preview.png",
-        title: "Malta Urban Density",
-        description: "Hexagonal aggregation of OpenStreetMap building data for urban density modelling.",
-        tools: "Tools: Python · GeoPandas · Spatial Aggregation",
-        link: "https://github.com/prakash023"
-    },
-    germanyrail: {
-        image: "images/Eisenbahnnetz-Deutschland2025.png",
-        title: "Germany Railway Network Density",
-        description: "Infrastructure density modelling using national railway data.",
-        tools: "Tools: QGIS · Network Analysis",
-        link: "https://github.com/prakash023"
-    },
-    walkability: {
-        image: "images/Walkability.png",
-        title: "Urban Walkability Modelling",
-        description: "10, 20 and 30 minute accessibility modelling using spatial network analysis.",
-        tools: "Tools: QGIS · Network Analysis · OSM",
-        link: "https://github.com/prakash023"
-    },
-    nepal: {
-        image: "images/Nepal_Nationalparks and its connection wth main Roadway.png",
-        title: "Nepal National Parks & Infrastructure",
-        description: "Spatial interaction between protected areas and transport networks.",
-        tools: "Tools: QGIS · Spatial Overlay · Infrastructure Data",
-        link: "https://github.com/prakash023"
-    },
-    kathmandu: {
-        image: "images/Kathmandu_Urban.jpeg",
-        title: "Kathmandu Urban Mapping",
-        description: "Urban landmark cartography with thematic representation.",
-        tools: "Tools: QGIS · Cartography",
-        
-    },
-    earthflow: {
-        image: "images/Air_earthwithin.gif",
-        title: "Earth Air Flow 3D",
-        description: "3D visualization of atmospheric circulation patterns.",
-        tools: "Tools: Three.js · WebGL · Climate Data",
-        link: "https://github.com/prakash023"
-    },
-    nile: {
-    image: "images/nile.jpeg",
-    title: "Nile Egypt Night Map",
-    description: "High-resolution vertical visualization of the Nile corridor showing urban concentration and spatial morphology along the river system.",
-    tools: "Tools: Remote Sensing · Cartography · Raster Visualization",
-    
-    },
-
-    Itahari_c: {
-    image: "images/Itahari_c.png",
-    title: "Itahari Urban",
-    description: "Urban core Itahari visualisation...",
-    tools: "Tools: QGIS · Cartography"
-},
-
-dharan3d: {
-    image: "images/Dharan, Nepal-3D.png",
-    title: "Dharan, Nepal - 3D",
-    description: "3D visualization of Dharan Nepal.",
-    tools: "Tools: QGIS · 3D Modeling"
-},
-
-leipzig: {
-    image: "images/leipzig_detail.png",
-    title: "Leipzig: Underground Utility Conflict Detection and Geodata Management",
-    description: "Structured spatial database modelling and buffer-based spatial analysis of underground utilities using PostGIS. Results published via GeoServer and visualized in Leaflet.",
-    tools: "Tools: Python · QGIS · PostgreSQL · PostGIS · GeoServer · Leaflet",
-    link: "https://github.com/prakash023/Underground-Utility-Conflict-Detection-PostGIS-GeoServer-"
-},
-
-
-
-
-};
-
-// Modal functions
-function openModal(projectKey) {
-    const modal = document.getElementById("projectModal");
-    const modalContent = document.querySelector(".modal-content");
-    const modalLink = document.getElementById("modalLink");
-    const project = projects[projectKey];
-
-    if (!project) return;
-
-    document.getElementById("modalImage").src = project.image;
-    document.getElementById("modalTitle").textContent = project.title;
-    document.getElementById("modalDescription").textContent = project.description;
-    document.getElementById("modalTools").textContent = project.tools;
-
-    modalContent.classList.remove("kathmandu-full");
-
-    if (!project.link) {
-        // Full preview mode
-        modalContent.classList.add("kathmandu-full");
-        modalLink.style.display = "none";
-    } else {
-        // Normal mode
-        modalLink.style.display = "inline-block";
-        modalLink.href = project.link;
-    }
-
-    modal.style.display = "flex";
-    document.body.style.overflow = "hidden";
-}
-
-
-
-
-function closeModal() {
-    const modal = document.getElementById("projectModal");
-    const modalContent = document.querySelector(".modal-content");
-
-    modal.style.display = "none";
-    modalContent.classList.remove("kathmandu-full");
-    document.body.style.overflow = "auto";
-}
-
-
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-window.addEventListener("click", (e) => { if (e.target === document.getElementById("projectModal")) closeModal(); });
-
-// Map initialization
+// Berlin map: created once, from the single DOMContentLoaded listener below
 function initMap() {
-    console.log("Initializing map...");
-    
     const mapElement = document.getElementById('berlin-map');
-    if (!mapElement) { console.error("Map element not found"); return; }
-    if (typeof L === 'undefined') { console.error("Leaflet not loaded"); return; }
-    
-    try {
-        const map = L.map('berlin-map').setView([52.52, 13.405], 11);
-        
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap'
-        }).addTo(map);
-        
-        L.marker([52.52, 13.405]).addTo(map)
-            .bindPopup('<b>Berlin, Deutschland</b><br>📍 Based here')
-            .openPopup();
-        
-        setTimeout(() => map.invalidateSize(), 300);
-        console.log("Map created!");
-        return map;
-    } catch (error) {
-        console.error("Map error:", error);
-    }
+    if (!mapElement || typeof L === 'undefined') return;
+
+    const map = L.map(mapElement, { center: [52.52, 13.405], zoom: 13, scrollWheelZoom: false });
+    map.on('click', () => map.scrollWheelZoom.enable());      // the wheel scrolls the page until then
+    map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([52.52, 13.405]).addTo(map)
+        .bindPopup('<b>Berlin, Deutschland</b><br>Based here')
+        .openPopup();
+
+    // Keep the tiles correct when the container changes size (rotation, resize)
+    new ResizeObserver(() => map.invalidateSize()).observe(mapElement);
 }
 
 // Top animation
@@ -306,84 +168,6 @@ function initProjectsBackground() {
 
 
 // Initialize
-function initProjectsRubberContours() {
-    const section = document.querySelector(".projects");
-    if (!section) return;
-
-    const canvas = document.createElement("canvas");
-    canvas.classList.add("projects-bg-canvas");
-    section.prepend(canvas);
-
-    const ctx = canvas.getContext("2d");
-
-    let time = 0;
-    let mouse = { x: 0, y: 0 };
-    let targetMouse = { x: 0, y: 0 };
-
-    function resize() {
-        canvas.width = section.offsetWidth;
-        canvas.height = section.offsetHeight;
-    }
-
-    resize();
-    window.addEventListener("resize", resize);
-
-    section.addEventListener("mousemove", (e) => {
-        const rect = section.getBoundingClientRect();
-        targetMouse.x = e.clientX - rect.left;
-        targetMouse.y = e.clientY - rect.top;
-    });
-
-    section.addEventListener("mouseleave", () => {
-        targetMouse.x = -1000;
-        targetMouse.y = -1000;
-    });
-
-    function draw() {
-        const w = canvas.width;
-        const h = canvas.height;
-
-        ctx.clearRect(0, 0, w, h);
-
-        mouse.x += (targetMouse.x - mouse.x) * 0.08;
-        mouse.y += (targetMouse.y - mouse.y) * 0.08;
-
-        const pulse = 0.15 + Math.sin(time * 2) * 0.05;
-        ctx.strokeStyle = `rgba(88,150,50,${pulse})`;
-
-        ctx.lineWidth = 1;
-
-        for (let y = 0; y < h; y += 25) {
-            ctx.beginPath();
-
-            for (let x = 0; x < w; x += 6) {
-
-                const dx = x - mouse.x;
-                const dy = y - mouse.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                const influence = 120;
-                const distortion = Math.exp(-distance / influence) * 40;
-
-                const wave =
-                    Math.sin(x * 0.015 + time) * 15 +
-                    Math.cos(y * 0.01 + time * 0.6) * 8 +
-                    distortion;
-
-                if (x === 0) ctx.moveTo(x, y + wave);
-                else ctx.lineTo(x, y + wave);
-            }
-
-            ctx.stroke();
-        }
-
-        time += 0.01;
-        requestAnimationFrame(draw);
-    }
-
-    draw();
-}
-
 //Animation 3 for beispielsweise Projekte section
 
 function initProjectsCityGlow() {
@@ -527,40 +311,9 @@ document.addEventListener("DOMContentLoaded", function() {
     initProjectsCityGlow();
     initProjectsBackground();
     initProjectsRubberContours();
-    setTimeout(initMap, 500);
+    initMap();
 });
 
-
-window.addEventListener("load", function() {
-    setTimeout(initMap, 200);
-    setTimeout(initMap, 1000);
-});
-
-// Force map on mobile orientation change
-// Make sure your map initialization looks something like this:
-document.addEventListener('DOMContentLoaded', function() {
-    var map = L.map('berlin-map', {
-        center: [52.5200, 13.4050],
-        zoom: 13,
-        zoomControl: true,
-        scrollWheelZoom: true, // Enable scroll wheel zoom
-        dragging: true, // Enable dragging
-        touchZoom: true, // Enable touch zoom
-        doubleClickZoom: true,
-        boxZoom: true,
-        tap: true // Enable tap for mobile
-    });
-    
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-    
-    // Add a marker
-    L.marker([52.52, 13.405]).addTo(map)
-    .bindPopup(`<b>${placemarkData.name}</b><br>${placemarkData.note}`)
-    .openPopup()
-;
-});
 
 function initProjectsRubberContours() {
     const section = document.querySelector(".projects");
@@ -713,8 +466,6 @@ function initFloatingDots() {
 }
 
 
-    initFloatingDots();
-
 /*Create the particle canvas inside your “Get in touch” section*/
 function initContactParticles() {
     const section = document.querySelector("#contact");
@@ -851,7 +602,7 @@ initContactParticles();
                 entry.target.style.transform = "translateY(0)";
             }
         });
-    }, { threshold: 0.2 });
+    }, { threshold: 0.05 });
 
     elements.forEach(el => {
         el.style.opacity = 0;
@@ -863,21 +614,7 @@ initContactParticles();
 initScrollReveal();
 
 
-function resizeGridItems() {
-    const grid = document.querySelector(".grid");
-    const rowHeight = parseInt(getComputedStyle(grid).getPropertyValue("grid-auto-rows"));
-    const rowGap = parseInt(getComputedStyle(grid).getPropertyValue("gap"));
-
-    grid.querySelectorAll(".card").forEach(item => {
-        const img = item.querySelector("img");
-        const contentHeight = img.getBoundingClientRect().height;
-        const rowSpan = Math.ceil((contentHeight + rowGap) / (rowHeight + rowGap));
-        item.style.gridRowEnd = "span " + rowSpan;
-    });
-}
-
-window.addEventListener("load", resizeGridItems);
-window.addEventListener("resize", resizeGridItems);
+/* resizeGridItems() was removed: it wrote "span NaN" onto every card and broke the grid placement. */
 
 function openEnergyModal() {
     document.getElementById("energyModal").style.display = "flex";
@@ -886,41 +623,9 @@ function openEnergyModal() {
 
 function closeEnergyModal() {
     document.getElementById("energyModal").style.display = "none";
-    document.body.style.overflow = "auto";
+    // A project may still be open underneath: then the page stays locked.
+    document.body.style.overflow = document.querySelector(".roll-detail.is-open") ? "hidden" : "";
 }
-
-function openNepalModal() {
-    const modal = document.getElementById("nepalModal");
-    const iframe = document.getElementById("nepalIframe");
-    iframe.src = "nepal3d/index.html";  // path to your 3D viewer
-    modal.style.display = "flex";
-    document.body.style.overflow = "hidden";
-}
-
-function closeNepalModal() {
-    const modal = document.getElementById("nepalModal");
-    const iframe = document.getElementById("nepalIframe");
-    iframe.src = "";  // stops the 3D rendering when closed
-    modal.style.display = "none";
-    document.body.style.overflow = "auto";
-}
-
-function openNepalModal() {
-    const modal = document.getElementById("nepalModal");
-    const iframe = document.getElementById("nepalIframe");
-    iframe.src = "nepal3d/index.html";  // path to your 3D viewer
-    modal.style.display = "flex";
-    document.body.style.overflow = "hidden";
-}
-
-function closeNepalModal() {
-    const modal = document.getElementById("nepalModal");
-    const iframe = document.getElementById("nepalIframe");
-    iframe.src = "";  // stops the 3D rendering when closed
-    modal.style.display = "none";
-    document.body.style.overflow = "auto";
-}
-
 
 // Nepal 3D Model handling
 document.addEventListener('DOMContentLoaded', function() {
@@ -961,22 +666,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Remove old modal functions since we're using direct embedding
-function openNepalModal() {
-    // This function is no longer needed but kept to avoid errors
-    console.log('Nepal terrain is now directly embedded');
-}
-
-function closeNepalModal() {
-    // This function is no longer needed but kept to avoid errors
-    console.log('Nepal terrain is now directly embedded');
-}
 document.addEventListener("DOMContentLoaded", function () {
 
     const viewer = document.getElementById("nepalViewer");
     const axisSVG = document.getElementById("axisSVG");
 
     if (!viewer || !axisSVG) return;
+
+    // The wheel scrolls the page; it zooms the model only after a click on it.
+    viewer.addEventListener("pointerdown", () => { viewer.disableZoom = false; });
+    viewer.addEventListener("pointerleave", () => { viewer.disableZoom = true; });
 
     viewer.addEventListener("load", () => {
 
@@ -993,6 +692,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    
 });
 /* ===== LIVE ANALOG CLOCK ===== */
 function initAnalogClock() {
@@ -1018,3 +718,12 @@ function initAnalogClock() {
     window.setInterval(updateClock, 250);
 }
 document.addEventListener('DOMContentLoaded', initAnalogClock);
+
+
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEnergyModal(); });
+
+/* The GNSS map takes the wheel and touches only after a click or tap on it. */
+document.querySelectorAll(".gnss-map-wrap").forEach(wrap => {
+    wrap.addEventListener("click", () => wrap.classList.add("is-active"));
+    wrap.addEventListener("mouseleave", () => wrap.classList.remove("is-active"));
+});
